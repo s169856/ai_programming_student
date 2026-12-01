@@ -3,7 +3,7 @@ Oefening: Mini Othello met Evaluatiefunctie & Minimax
 =======================================================
 """
 import random
-
+import copy
 
 class Othello:
     def __init__(self):
@@ -46,11 +46,11 @@ class Othello:
                     c += dc
         return False
 
-    def opponent(self):
-        return "O" if self.player == "X" else "X"
+    def opponent(self, player):
+        return "O" if player == "X" else "X"
 
     def change_player(self):
-        self.player = self.opponent()
+        self.player = self.opponent(self.player)
 
     def make_move(self, row, col, player):
         if self.is_valid_move(row, col, player):
@@ -83,15 +83,48 @@ class Othello:
 
     def random_move(self):
         # TODO: kies een geldige zet
-        pass
+        moves = self.valid_moves(self.player)
+        random.shuffle(moves)
+
+        return  moves[0]
 
     def evaluate(self, player):
         # TODO: evaluatiefunctie (bijv. stukken + mobiliteit)
-        pass
+        x_count, o_count = self.count_pieces()
+        moves = self.valid_moves(player)
+        mobility = len(moves)
+
+        if player == 'X':
+            return (x_count - o_count) + mobility
+        return (o_count - x_count) + mobility
 
     def minimax(self, depth, is_maximizing, player):
         # TODO: implementeer minimax (simuleer zetten op een kopie)
-        pass
+        if depth == 0:
+            return self.evaluate(player)
+
+        if is_maximizing:
+            moves = self.valid_moves(player)
+            best_score = float('-inf')
+        else:
+            moves = self.valid_moves(self.opponent(player))
+            best_score = float('inf')
+
+        for move in moves:
+            new_board = copy.deepcopy(self.board)
+            row, col = move
+
+            current_board = self.board
+            self.board = new_board
+
+            if is_maximizing:
+                self.make_move(row, col, player)
+            else:
+                self.make_move(row, col, self.opponent(player))
+
+            self.board = current_board
+
+        
 
     def best_move(self, depth=3):
         # TODO: kies de beste zet via minimax

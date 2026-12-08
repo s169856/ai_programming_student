@@ -23,7 +23,17 @@ class GittinsAgent:
     def select_arm(self):
         # TODO: kies de arm met de hoogste Gittins index
         # in plaats van de hoogste gemiddelde reward
-        pass
+        highest_index = 0
+        selected_arm = None
+
+        for arm in self.num_arms:
+            gittins_index = calculate_gittins_index(self.counts, self.rewards, self.t)
+
+            if gittins_index > highest_index:
+                highest_index = gittins_index
+                selected_arm = arm
+
+        return selected_arm
 
     def update(self, arm, reward):
         self.counts[arm] += 1
